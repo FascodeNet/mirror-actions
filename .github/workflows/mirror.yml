@@ -1,0 +1,23 @@
+name: mirror
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+jobs:
+  archlinux32-keyring:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up deploy key
+        env:
+          DEPLOY_KEY: ${{ secrets.ARCHLINUX32_KEYRING_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+      - name: Mirror upstream -> FascodeNet
+        run: |
+          set -euo pipefail
+          git clone --mirror https://git.archlinux32.org/archlinux32-keyring/ repo.git
+          cd repo.git
+          git push --mirror git@github.com:FascodeNet/archlinux32-keyring.git
